@@ -1,8 +1,8 @@
 ﻿  :root {
-    --bg: #171512;
-    --bg-soft: #1e1b17;
+    --bg: #383026;      /* 暖褐深色，不是純黑，唱片滑出來才看得出輪廓 */
+    --bg-soft: #423a2e;
     --ink: #e9e2d3;
-    --ink-dim: #9c9483;
+    --ink-dim: #a89f8c;  /* 底色變亮，次要文字跟著提亮維持對比 */
     --accent: #c4553a;      /* 磚紅 */
     --accent-soft: #d98e3b; /* 焦糖橙 */
     --cream: #e5dcc6;
@@ -16,6 +16,8 @@
   html { scroll-behavior: smooth; }
 
   body {
+    /* 唱片斜放後的外框（不可見）可能超出視窗，clip 掉避免出現橫向捲軸 */
+    overflow-x: clip;
     background: var(--bg);
     color: var(--ink);
     font-family: 'Inter', 'Noto Serif TC', serif;
@@ -37,7 +39,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 22px 48px;
-    background: linear-gradient(to bottom, rgba(23,21,18,0.92), rgba(23,21,18,0));
+    background: linear-gradient(to bottom, rgba(56,48,38,0.92), rgba(56,48,38,0));
   }
 
   nav .brand {
@@ -136,46 +138,83 @@
   }
   .section-head h2 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 34px;
+    font-size: 40px;
     font-weight: 500;
     color: var(--cream);
   }
   .section-head span {
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
   }
 
   /* ---------- Records grid ---------- */
+  /* 兩欄 + 寬欄距，右側同樣留白：讓唱片滑出時有地方可去 */
   .records {
+    --slide-room: clamp(44px, 11.5vw, 138px);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 34px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--slide-room);
+    row-gap: 72px;
+    padding-right: var(--slide-room);
   }
 
   .record {
+    position: relative;
+    z-index: 1;
     background: var(--sleeve, var(--cream));
-    padding: 18px 18px 16px;
+    padding: 16px 16px 14px;
     cursor: pointer;
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .record:hover { transform: translateY(-6px); }
+  .record:hover {
+    z-index: 5; /* 滑出的唱片要蓋在鄰近卡片之上 */
+    transform: translateY(-6px);
+    box-shadow: 0 24px 46px rgba(0,0,0,0.45);
+  }
 
-  .record .art {
+  /* 封套：照片在上、唱片藏在照片後面 */
+  .record .sleeve {
     position: relative;
     aspect-ratio: 1;
-    background: var(--art, var(--brown));
-    overflow: hidden;
   }
 
-  /* 黑膠唱片，hover 時滑出 */
+  .record .art {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    background-color: var(--art, var(--brown));
+    /* 封面照片直接寫在 index.html 的 .art inline style（相對路徑才會以 index.html 為基準）；
+       這裡只留底色，圖片載不到時自動退回單色封面 */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+    transform-origin: 50% 70%;
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* hover：封套微微翻起，強化唱片被抽出來的感覺 */
+  .record:hover .art {
+    transform: rotate(1.6deg);
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.25),
+      6px 9px 22px rgba(0,0,0,0.34);
+  }
+
+  /* 黑膠唱片：預設完全藏在照片後，hover 時滑出半張 */
   .record .vinyl {
     position: absolute;
-    top: 7%;
-    right: 6%;
-    width: 86%;
-    height: 86%;
+    z-index: 1;
+    top: 50%;
+    right: 0;
+    width: 90%;
+    aspect-ratio: 1;
     border-radius: 50%;
     background:
       radial-gradient(circle at center,
@@ -184,10 +223,10 @@
         #211d18 19%,
         #14110e 100%);
     box-shadow:
-      inset 0 0 0 1px rgba(255,255,255,0.05),
-      -6px 4px 18px rgba(0,0,0,0.45);
-    transform: translateX(0);
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      inset 0 0 0 1px rgba(233,226,211,0.22),
+      -14px 10px 34px rgba(0,0,0,0.55);
+    transform: translate(0, -50%) rotate(0deg);
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .record .vinyl::before {
     content: "";
@@ -208,7 +247,7 @@
     background: var(--bg);
     transform: translate(-50%, -50%);
   }
-  .record:hover .vinyl { transform: translateX(30%) rotate(50deg); }
+  .record:hover .vinyl { transform: translate(42%, -50%) rotate(18deg); }
 
   .record .art .motif {
     position: absolute;
@@ -217,7 +256,7 @@
     align-items: center;
     justify-content: center;
     font-family: 'Playfair Display', serif;
-    font-size: 84px;
+    font-size: 96px;
     font-style: italic;
     color: rgba(255,255,255,0.16);
   }
@@ -231,18 +270,18 @@
   }
   .record .meta .title {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 17px;
+    font-size: 20px;
     font-weight: 600;
     letter-spacing: 0.04em;
   }
   .record .meta .no {
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.18em;
     opacity: 0.55;
   }
   .record .desc {
-    padding-top: 4px;
-    font-size: 12.5px;
+    padding-top: 5px;
+    font-size: 14.5px;
     color: rgba(33, 29, 24, 0.68);
     letter-spacing: 0.03em;
   }
@@ -255,6 +294,19 @@
   .record.r5 { --sleeve: #cfc8b8; --art: #33402f; --label: #7a8a5e; }
   .record.r6 { --sleeve: #e0d5bd; --art: #40342c; --label: #a8815a; }
 
+  /* 窄螢幕改單欄，右側改用百分比留白，唱片一樣滑得出來 */
+  @media (max-width: 760px) {
+    .records {
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: 0;
+      row-gap: 52px;
+      padding-right: 24%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .record, .record .vinyl, .record .art { transition: none; }
+  }
+
   /* ---------- About ---------- */
   .about-grid {
     display: grid;
@@ -265,8 +317,8 @@
 
   .about-grid p {
     color: var(--ink-dim);
-    font-size: 15.5px;
-    margin-bottom: 22px;
+    font-size: 18px;
+    margin-bottom: 24px;
   }
   .about-grid p strong { color: var(--cream); font-weight: 500; }
 
@@ -277,16 +329,16 @@
   }
   .liner-notes h3 {
     font-family: 'Playfair Display', serif;
-    font-size: 13px;
+    font-size: 14.5px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--accent-soft);
     margin-bottom: 24px;
   }
-  .liner-notes dl { font-size: 13.5px; }
+  .liner-notes dl { font-size: 15.5px; }
   .liner-notes dt {
     color: var(--ink-dim);
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     margin-top: 18px;
@@ -298,23 +350,23 @@
   .contact-wrap { text-align: center; }
   .contact-wrap h2 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: clamp(38px, 6vw, 64px);
+    font-size: clamp(44px, 6.9vw, 73px);
     font-weight: 500;
     color: var(--cream);
     margin-bottom: 18px;
   }
   .contact-wrap h2 em { color: var(--accent); }
-  .contact-wrap p { color: var(--ink-dim); font-size: 15px; margin-bottom: 40px; }
+  .contact-wrap p { color: var(--ink-dim); font-size: 17.5px; margin-bottom: 40px; }
 
   .contact-btn {
     display: inline-block;
     border: 1px solid var(--accent);
     color: var(--accent);
     text-decoration: none;
-    font-size: 12px;
+    font-size: 13.5px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
-    padding: 16px 44px;
+    padding: 17px 48px;
     transition: background 0.3s, color 0.3s;
   }
   .contact-btn:hover { background: var(--accent); color: var(--bg); }
@@ -324,7 +376,7 @@
     padding: 30px 48px;
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -342,17 +394,33 @@
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.25s ease;
   }
   #player-overlay.visible { opacity: 1; pointer-events: auto; }
 
   .player-scene {
     text-align: center;
-    transition: transform 0.55s cubic-bezier(0.6, 0, 0.8, 0.4), opacity 0.5s;
+    transition: transform 0.45s cubic-bezier(0.6, 0, 0.8, 0.4), opacity 0.4s;
   }
   #player-overlay.zoom .player-scene {
     transform: scale(1.7);
     opacity: 0;
+  }
+
+  /* 退場（Eject）：關閉所有過渡以便瞬間佈置起始狀態 */
+  #player-overlay.no-anim, #player-overlay.no-anim * {
+    transition: none !important;
+    animation: none !important;
+  }
+  /* 退場時唱片飛回：改用加速曲線、透明度延後淡出（看得見飛行軌跡） */
+  #player-overlay.eject .drop-record {
+    transition:
+      transform 0.6s cubic-bezier(0.55, 0, 0.7, 0.4),
+      opacity 0.25s ease 0.3s;
+  }
+  /* 退場的 un-zoom 用減速曲線，畫面從放大狀態穩穩落回 */
+  #player-overlay.eject .player-scene {
+    transition: transform 0.45s cubic-bezier(0.2, 0.6, 0.3, 1), opacity 0.35s;
   }
 
   .turntable {
@@ -413,8 +481,8 @@
     opacity: 0;
     transform: translateY(-240%) rotate(-16deg);
     transition:
-      transform 0.95s cubic-bezier(0.3, 0.75, 0.3, 1.03),
-      opacity 0.35s ease;
+      transform 0.6s cubic-bezier(0.3, 0.75, 0.3, 1.03),
+      opacity 0.2s ease;
   }
   #player-overlay.landed .drop-record {
     opacity: 1;
@@ -426,7 +494,7 @@
     border-radius: 50%;
   }
   #player-overlay.spinning .disc-rotor {
-    animation: spin 1.9s linear infinite;
+    animation: spin 1.2s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -489,7 +557,7 @@
     height: 82%;
     transform-origin: 50% 10%;
     transform: rotate(-10deg);
-    transition: transform 0.85s cubic-bezier(0.5, 0, 0.25, 1);
+    transition: transform 0.5s cubic-bezier(0.5, 0, 0.25, 1);
     z-index: 5;
   }
   #player-overlay.arm-on .tonearm { transform: rotate(39deg); }
@@ -593,33 +661,62 @@
 
   .tp-layout {
     display: grid;
-    grid-template-columns: 62px 348px 1fr;
+    grid-template-columns: 66px 470px 1fr;
     height: 100%;
   }
 
-  /* 最左側細軌：切換曲目 */
+  /* 最左側細軌：切換曲目（hover 展開顯示標題） */
   .tp-rail {
     border-right: 1px solid var(--line-strong);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 20px 0;
+    align-items: flex-start;
+    padding: 20px 0 20px 11px;
     gap: 10px;
   }
   .tp-rail button {
-    width: 40px;
+    display: flex;
+    align-items: center;
+    min-width: 40px;
     height: 40px;
-    border-radius: 50%;
+    padding: 0;
+    border-radius: 20px;
     background: none;
     border: 1px solid transparent;
     color: var(--ink-dim);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.12em;
+    white-space: nowrap;
     cursor: pointer;
-    transition: color 0.25s, border-color 0.25s;
+    position: relative;
+    z-index: 5;
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
   }
-  .tp-rail button:hover { color: var(--cream); }
+  .tp-rail button .rn {
+    width: 38px;
+    flex: none;
+    text-align: center;
+  }
+  .tp-rail button .rt {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding-right: 0;
+    font-size: 12.5px;
+    letter-spacing: 0.18em;
+    transition: max-width 0.35s ease, opacity 0.25s ease, padding 0.35s ease;
+  }
+  .tp-rail button:hover {
+    color: var(--cream);
+    background: var(--bg-soft);
+    border-color: var(--line-strong);
+  }
+  .tp-rail button:hover .rt {
+    max-width: 150px;
+    opacity: 1;
+    padding-right: 18px;
+  }
   .tp-rail button.active {
     border-color: var(--label, var(--accent));
     color: var(--label, var(--accent));
@@ -654,8 +751,23 @@
     opacity: 0.3;
   }
   .tp-logo > * { position: relative; }
+  /* 曲目封面小貼紙：小到只當裝飾，不跟右側唱片搶焦點 */
+  .tp-logo .tp-cover {
+    display: block;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 20px;
+    padding: 4px;
+    object-fit: cover;
+    background: var(--bg-soft);
+    border: 1px solid var(--label, var(--accent));
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transform: rotate(-3deg);
+  }
+  /* 該曲目還沒有封面檔時整個藏起來，不留空框 */
+  .tp-logo .tp-cover[hidden] { display: none; }
   .tp-logo .tp-no {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.35em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -663,7 +775,7 @@
   }
   .tp-logo h2 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 42px;
+    font-size: 54px;
     font-weight: 700;
     font-style: italic;
     color: var(--label, var(--accent));
@@ -672,7 +784,7 @@
   }
   .tp-logo .tp-sub {
     margin-top: 12px;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -681,9 +793,9 @@
   .tp-list-head {
     flex: none;
     border-bottom: 1px solid var(--line-strong);
-    padding: 13px 10px;
+    padding: 15px 10px;
     text-align: center;
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--cream);
@@ -699,7 +811,7 @@
   .tp-items li {
     position: relative;
     display: grid;
-    grid-template-columns: 62px 1fr 64px;
+    grid-template-columns: 70px 1fr 72px;
     border-bottom: 1px solid var(--line-strong);
     transition: background 0.25s ease;
   }
@@ -722,23 +834,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px 0;
+    padding: 18px 0;
     color: var(--label, var(--accent));
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     letter-spacing: 0.05em;
   }
   .tp-items .name {
-    padding: 14px 20px;
+    padding: 16px 22px;
     color: var(--ink);
-    font-size: 14.5px;
+    font-size: 17px;
     letter-spacing: 0.06em;
     transition: color 0.25s ease;
   }
   .tp-items .name small {
     display: block;
-    margin-top: 3px;
-    font-size: 11.5px;
+    margin-top: 4px;
+    font-size: 13px;
     letter-spacing: 0.08em;
     color: var(--ink-dim);
   }
@@ -751,8 +863,8 @@
     justify-content: center;
   }
   .tp-play {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     border: 1px solid var(--line-strong);
     background: none;
@@ -816,8 +928,8 @@
   .tp-stage svg {
     position: relative;
     z-index: 1;
-    width: min(100%, 660px);
-    max-height: calc(100vh - 130px);
+    width: min(88%, 540px);
+    max-height: calc(100vh - 150px);
     height: auto;
   }
   /* 唱盤預設靜止，點擊 item 播放後才旋轉 */
@@ -860,7 +972,7 @@
   }
   .tp-stage.playing .tp-stage-text { opacity: 1; transform: none; }
   .tps-eyebrow {
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.35em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -870,14 +982,14 @@
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
     font-style: italic;
     font-weight: 700;
-    font-size: clamp(34px, 4.5vw, 58px);
+    font-size: clamp(40px, 5.5vw, 68px);
     line-height: 1.15;
     color: var(--label, var(--accent));
     text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
   }
   .tps-sub {
     margin-top: 14px;
-    font-size: 13px;
+    font-size: 15px;
     letter-spacing: 0.18em;
     color: var(--cream);
   }
@@ -894,7 +1006,7 @@
     background: var(--bg);
   }
   .tp-stage-bar .rpm {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -912,7 +1024,7 @@
     border: 1px solid var(--line);
     color: var(--ink-dim);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.25em;
     text-transform: uppercase;
     padding: 10px 20px;

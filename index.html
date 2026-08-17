@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -35,34 +35,53 @@
     <h2>The Records</h2>
     <span>Selected Works · Side A</span>
   </div>
+  <!-- 每張卡片的照片：把圖片放進 img/ 後改 .art 的 background-image 即可（找不到檔案會自動退回底色） -->
   <div class="records">
     <div class="record r1">
-      <div class="art"><div class="vinyl"></div><div class="motif">01</div></div>
+      <div class="sleeve">
+        <div class="vinyl"></div>
+        <div class="art" style="background-image: url('img/track-01.jpg')"><div class="motif">01</div></div>
+      </div>
       <div class="meta"><span class="title">關於我</span><span class="no">TRK-01</span></div>
       <div class="desc">Opening track — 我是誰，來自哪裡</div>
     </div>
     <div class="record r2">
-      <div class="art"><div class="vinyl"></div><div class="motif">02</div></div>
+      <div class="sleeve">
+        <div class="vinyl"></div>
+        <div class="art" style="background-image: url('img/track-02.jpg')"><div class="motif">02</div></div>
+      </div>
       <div class="meta"><span class="title">工作經歷</span><span class="no">TRK-02</span></div>
       <div class="desc">走過的路，累積的節奏</div>
     </div>
     <div class="record r3">
-      <div class="art"><div class="vinyl"></div><div class="motif">03</div></div>
+      <div class="sleeve">
+        <div class="vinyl"></div>
+        <div class="art" style="background-image: url('img/track-03.jpg')"><div class="motif">03</div></div>
+      </div>
       <div class="meta"><span class="title">專案作品</span><span class="no">TRK-03</span></div>
       <div class="desc">親手完成的每一張專輯</div>
     </div>
     <div class="record r4">
-      <div class="art"><div class="vinyl"></div><div class="motif">04</div></div>
+      <div class="sleeve">
+        <div class="vinyl"></div>
+        <div class="art" style="background-image: url('img/track-04.jpg')"><div class="motif">04</div></div>
+      </div>
       <div class="meta"><span class="title">技能專長</span><span class="no">TRK-04</span></div>
       <div class="desc">工具與樂器，各有音色</div>
     </div>
     <div class="record r5">
-      <div class="art"><div class="vinyl"></div><div class="motif">05</div></div>
+      <div class="sleeve">
+        <div class="vinyl"></div>
+        <div class="art" style="background-image: url('img/track-05.jpg')"><div class="motif">05</div></div>
+      </div>
       <div class="meta"><span class="title">興趣收藏</span><span class="no">TRK-05</span></div>
       <div class="desc">B-side — 工作之外的聲音</div>
     </div>
     <div class="record r6">
-      <div class="art"><div class="vinyl"></div><div class="motif">06</div></div>
+      <div class="sleeve">
+        <div class="vinyl"></div>
+        <div class="art" style="background-image: url('img/track-06.jpg')"><div class="motif">06</div></div>
+      </div>
       <div class="meta"><span class="title">聯絡方式</span><span class="no">TRK-06</span></div>
       <div class="desc">Hidden track — 找到我</div>
     </div>
@@ -143,6 +162,7 @@
 
     <div class="tp-list">
       <div class="tp-logo">
+        <img class="tp-cover" id="tp-cover" alt="" hidden>
         <div class="tp-no" id="tp-no">TRK-01 · Side A</div>
         <h2 id="tp-title">關於我</h2>
         <div class="tp-sub">by Jacky Li</div>
@@ -224,7 +244,7 @@
   </div>
 </div>
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=7"></script>
 
 </body>
 </html>

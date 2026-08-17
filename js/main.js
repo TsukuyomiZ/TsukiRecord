@@ -100,11 +100,19 @@
     document.getElementById('tps-sub').textContent = it[2] || '';
   }
 
+  let currentTrackId = null;
+
   function openTrack(id) {
     const t = TRACKS[id];
     if (!t) return;
+    currentTrackId = id;
     stopPlaying(); // 切換曲目時回到待機
     page.style.setProperty('--label', t.label);
+    // 封面貼紙：路徑以 index.html 為基準，載不到就整個藏起來
+    const cover = document.getElementById('tp-cover');
+    cover.onerror = function () { cover.hidden = true; };
+    cover.hidden = false;
+    cover.src = 'img/track-' + id + '.jpg';
     document.getElementById('tp-no').textContent = 'TRK-' + id + ' · Side A';
     document.getElementById('tp-title').textContent = t.title;
     itemsEl.innerHTML = t.items.map(function (it) {
@@ -146,11 +154,38 @@
     document.body.style.overflow = '';
   }
 
-  // 左側細軌：直接切換曲目
+  // Eject 退場動畫：入場的反向（指針停止 → 唱臂抬回 → 唱片飛回 → 淡出），約 2 秒
+  function ejectWithAnimation() {
+    if (busy || !page.classList.contains('open')) return;
+    busy = true;
+
+    const t = TRACKS[currentTrackId] || {};
+    if (t.label) overlay.style.setProperty('--label', t.label);
+    caption.textContent = 'Ejecting · ' + (t.title || '');
+
+    // 瞬間佈置起始狀態：畫面放大、唱片在轉盤上、唱臂壓著、旋轉中
+    overlay.classList.add('no-anim', 'visible', 'landed', 'arm-on', 'spinning', 'zoom', 'eject');
+    void overlay.offsetHeight; // 強制 reflow，讓 no-anim 狀態先生效
+    overlay.classList.remove('no-anim');
+    closeTrackPage();
+
+    later(function () { overlay.classList.remove('zoom'); }, 30);      // 畫面縮回（un-zoom）
+    later(function () { overlay.classList.remove('spinning'); }, 500); // 唱片停轉、指示燈熄滅
+    later(function () { overlay.classList.remove('arm-on'); }, 750);   // 唱臂抬回
+    later(function () { overlay.classList.remove('landed'); }, 1300);  // 唱片飛回上方
+    later(function () { overlay.classList.remove('visible'); }, 1750); // 背景淡出
+    later(function () {
+      overlay.classList.remove('eject');
+      busy = false;
+    }, 2000);
+  }
+
+  // 左側細軌：直接切換曲目（hover 展開顯示標題）
   Object.keys(TRACKS).forEach(function (id) {
     const b = document.createElement('button');
-    b.textContent = id;
+    b.innerHTML = '<span class="rn">' + id + '</span><span class="rt">' + TRACKS[id].title + '</span>';
     b.dataset.id = id;
+    b.setAttribute('aria-label', 'TRK-' + id + ' ' + TRACKS[id].title);
     b.addEventListener('click', function () { openTrack(id); });
     rail.appendChild(b);
   });
@@ -168,30 +203,30 @@
       caption.textContent = 'Now Playing · ' + title;
 
       overlay.classList.add('visible');
-      later(function () { overlay.classList.add('landed'); }, 350);   // 唱片落到轉盤
-      later(function () { overlay.classList.add('arm-on'); }, 1350);  // 唱臂擺上
-      later(function () { overlay.classList.add('spinning'); }, 2150); // 開始旋轉
-      later(function () { overlay.classList.add('zoom'); }, 3250);    // 放大轉場
+      later(function () { overlay.classList.add('landed'); }, 150);   // 唱片落到轉盤
+      later(function () { overlay.classList.add('arm-on'); }, 800);   // 唱臂擺上
+      later(function () { overlay.classList.add('spinning'); }, 1350); // 開始旋轉
+      later(function () { overlay.classList.add('zoom'); }, 1550);    // 放大轉場
       later(function () {
         openTrack(trackId);
         overlay.classList.remove('visible', 'landed', 'arm-on', 'spinning', 'zoom');
         busy = false;
-      }, 3800);
+      }, 2000);
     });
   });
 
   document.querySelectorAll('.eject-btn').forEach(function (btn) {
-    btn.addEventListener('click', closeTrackPage);
+    btn.addEventListener('click', ejectWithAnimation);
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (busy) { // 動畫中按 Esc 直接取消
       clearTimers();
-      overlay.classList.remove('visible', 'landed', 'arm-on', 'spinning', 'zoom');
+      overlay.classList.remove('visible', 'landed', 'arm-on', 'spinning', 'zoom', 'eject', 'no-anim');
       busy = false;
       return;
     }
-    closeTrackPage();
+    ejectWithAnimation();
   });
 })();
