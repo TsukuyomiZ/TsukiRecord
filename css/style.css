@@ -1,4 +1,4 @@
-﻿  :root {
+  :root {
     --bg: #383026;      /* 暖褐深色，不是純黑，唱片滑出來才看得出輪廓 */
     --bg-soft: #423a2e;
     --ink: #e9e2d3;
@@ -13,7 +13,10 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
+  /* 全站字級基準：91%（= 預設 16px 的 0.91 倍，約 14.6px）。
+     所有 font-size 都以 rem 表示，改這一行即可整體縮放字體。
+     注意：間距與容器寬度是 px，不會跟著這裡縮放。 */
+  html { scroll-behavior: smooth; font-size: 91%; }
 
   body {
     /* 唱片斜放後的外框（不可見）可能超出視窗，clip 掉避免出現橫向捲軸 */
@@ -28,6 +31,39 @@
 
   ::selection { background: var(--accent); color: var(--bg); }
 
+  /* ---------- 捲軸 ----------
+     Firefox 只吃 scrollbar-width / scrollbar-color；Chromium、Safari 走 ::-webkit-scrollbar。
+     thumb 用 --label：內頁會跟著當前曲目的主題色變，首頁 fallback 回磚紅。 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--label, var(--accent)) rgba(24, 19, 13, 0.32);
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+
+  ::-webkit-scrollbar-track {
+    /* 細橫紋，呼應唱片溝槽 */
+    background:
+      repeating-linear-gradient(to bottom,
+        rgba(233, 226, 211, 0.05) 0 1px,
+        transparent 1px 5px),
+      rgba(24, 19, 13, 0.32);
+    border-left: 1px solid var(--line);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    /* border + background-clip 當內距，thumb 才不會貼滿整條軌道 */
+    background-color: var(--label, var(--accent));
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    transition: background-color 0.25s;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--accent-soft); }
+  ::-webkit-scrollbar-thumb:active { background-color: var(--cream); }
+
+  ::-webkit-scrollbar-corner { background: transparent; }
+
   .serif { font-family: 'Playfair Display', 'Noto Serif TC', serif; }
 
   /* ---------- Nav ---------- */
@@ -39,27 +75,39 @@
     justify-content: space-between;
     align-items: center;
     padding: 22px 48px;
-    background: linear-gradient(to bottom, rgba(56,48,38,0.92), rgba(56,48,38,0));
+    /* 漸層拉長、上緣更實，內容捲到導覽列底下時字才不會互相打到 */
+    background: linear-gradient(to bottom,
+      rgba(56,48,38,0.97) 0%,
+      rgba(56,48,38,0.92) 45%,
+      rgba(56,48,38,0.55) 78%,
+      rgba(56,48,38,0) 100%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 
   nav .brand {
     font-family: 'Playfair Display', serif;
-    font-size: 15px;
+    font-size: 0.9375rem;
+    font-weight: 500;
     letter-spacing: 0.35em;
     text-transform: uppercase;
     color: var(--cream);
+    text-shadow: 0 1px 6px rgba(24, 19, 13, 0.75);
   }
 
   nav .links a {
-    color: var(--ink-dim);
+    color: var(--ink);
     text-decoration: none;
-    font-size: 12px;
+    font-size: 0.8125rem;
+    font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     margin-left: 36px;
     transition: color 0.3s;
+    /* 內頁標題捲過導覽列時會疊在一起，靠陰影把導覽字撐出來 */
+    text-shadow: 0 1px 6px rgba(24, 19, 13, 0.8), 0 0 14px rgba(24, 19, 13, 0.55);
   }
-  nav .links a:hover { color: var(--accent); }
+  nav .links a:hover { color: var(--accent-soft); }
 
   /* ---------- Hero ---------- */
   header {
@@ -74,7 +122,7 @@
   }
 
   .hero-eyebrow {
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.5em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -88,7 +136,7 @@
 
   h1 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: clamp(64px, 12vw, 148px);
+    font-size: clamp(3.4rem, 11.5vw, 7.2rem);
     font-weight: 600;
     color: var(--accent);
     line-height: 1.02;
@@ -97,7 +145,7 @@
 
   .hero-sub {
     margin-top: 30px;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--ink-dim);
     letter-spacing: 0.14em;
   }
@@ -110,7 +158,7 @@
   .scroll-hint {
     position: absolute;
     bottom: 36px;
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -123,7 +171,7 @@
 
   /* ---------- Section shell ---------- */
   section {
-    max-width: 1120px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 110px 48px;
   }
@@ -138,12 +186,12 @@
   }
   .section-head h2 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 40px;
+    font-size: 2.5rem;
     font-weight: 500;
     color: var(--cream);
   }
   .section-head span {
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -256,7 +304,7 @@
     align-items: center;
     justify-content: center;
     font-family: 'Playfair Display', serif;
-    font-size: 96px;
+    font-size: 6rem;
     font-style: italic;
     color: rgba(255,255,255,0.16);
   }
@@ -270,18 +318,18 @@
   }
   .record .meta .title {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 20px;
+    font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: 0.04em;
   }
   .record .meta .no {
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     letter-spacing: 0.18em;
     opacity: 0.55;
   }
   .record .desc {
     padding-top: 5px;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     color: rgba(33, 29, 24, 0.68);
     letter-spacing: 0.03em;
   }
@@ -317,7 +365,7 @@
 
   .about-grid p {
     color: var(--ink-dim);
-    font-size: 18px;
+    font-size: 1.125rem;
     margin-bottom: 24px;
   }
   .about-grid p strong { color: var(--cream); font-weight: 500; }
@@ -329,16 +377,16 @@
   }
   .liner-notes h3 {
     font-family: 'Playfair Display', serif;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--accent-soft);
     margin-bottom: 24px;
   }
-  .liner-notes dl { font-size: 15.5px; }
+  .liner-notes dl { font-size: 0.96875rem; }
   .liner-notes dt {
     color: var(--ink-dim);
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     margin-top: 18px;
@@ -350,20 +398,20 @@
   .contact-wrap { text-align: center; }
   .contact-wrap h2 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: clamp(44px, 6.9vw, 73px);
+    font-size: clamp(2.4rem, 6.2vw, 3.7rem);
     font-weight: 500;
     color: var(--cream);
     margin-bottom: 18px;
   }
   .contact-wrap h2 em { color: var(--accent); }
-  .contact-wrap p { color: var(--ink-dim); font-size: 17.5px; margin-bottom: 40px; }
+  .contact-wrap p { color: var(--ink-dim); font-size: 1.09375rem; margin-bottom: 40px; }
 
   .contact-btn {
     display: inline-block;
     border: 1px solid var(--accent);
     color: var(--accent);
     text-decoration: none;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     padding: 17px 48px;
@@ -371,12 +419,27 @@
   }
   .contact-btn:hover { background: var(--accent); color: var(--bg); }
 
+  /* 按鈕下方的純文字聯絡資訊 */
+  .contact-meta {
+    margin-top: 26px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-dim);
+  }
+  .contact-meta a { color: var(--ink-dim); text-decoration: none; transition: color 0.3s; }
+  .contact-meta a:hover { color: var(--accent); }
+
   footer {
     border-top: 1px solid var(--line);
     padding: 30px 48px;
     display: flex;
     justify-content: space-between;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -629,7 +692,7 @@
 
   .player-caption {
     margin-top: 36px;
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.35em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -661,7 +724,7 @@
 
   .tp-layout {
     display: grid;
-    grid-template-columns: 66px 470px 1fr;
+    grid-template-columns: 74px 448px 1fr;
     height: 100%;
   }
 
@@ -685,7 +748,7 @@
     border: 1px solid transparent;
     color: var(--ink-dim);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     letter-spacing: 0.12em;
     white-space: nowrap;
     cursor: pointer;
@@ -703,7 +766,7 @@
     opacity: 0;
     overflow: hidden;
     padding-right: 0;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     letter-spacing: 0.18em;
     transition: max-width 0.35s ease, opacity 0.25s ease, padding 0.35s ease;
   }
@@ -767,7 +830,7 @@
   /* 該曲目還沒有封面檔時整個藏起來，不留空框 */
   .tp-logo .tp-cover[hidden] { display: none; }
   .tp-logo .tp-no {
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.35em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -775,7 +838,7 @@
   }
   .tp-logo h2 {
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 54px;
+    font-size: 3.375rem;
     font-weight: 700;
     font-style: italic;
     color: var(--label, var(--accent));
@@ -784,7 +847,7 @@
   }
   .tp-logo .tp-sub {
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -795,7 +858,7 @@
     border-bottom: 1px solid var(--line-strong);
     padding: 15px 10px;
     text-align: center;
-    font-size: 13px;
+    font-size: 0.8125rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--cream);
@@ -836,21 +899,21 @@
     justify-content: center;
     padding: 18px 0;
     color: var(--label, var(--accent));
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 500;
     letter-spacing: 0.05em;
   }
   .tp-items .name {
     padding: 16px 22px;
     color: var(--ink);
-    font-size: 17px;
+    font-size: 1.0625rem;
     letter-spacing: 0.06em;
     transition: color 0.25s ease;
   }
   .tp-items .name small {
     display: block;
     margin-top: 4px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     letter-spacing: 0.08em;
     color: var(--ink-dim);
   }
@@ -928,7 +991,7 @@
   .tp-stage svg {
     position: relative;
     z-index: 1;
-    width: min(88%, 540px);
+    width: min(88%, 660px);
     max-height: calc(100vh - 150px);
     height: auto;
   }
@@ -963,16 +1026,22 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    /* 說明很長時（例如工作經歷）改成可捲動，內容不會被 .tp-stage 的 overflow 切掉。
+       safe center 讓內容超出時對齊到頂端，捲不到上緣的老問題就不會發生 */
+    justify-content: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     text-align: center;
-    padding: 0 32px;
+    padding: 24px 32px;
     opacity: 0;
     transform: translateY(14px);
     pointer-events: none;
     transition: opacity 0.55s ease 0.1s, transform 0.55s ease 0.1s;
   }
-  .tp-stage.playing .tp-stage-text { opacity: 1; transform: none; }
+  /* 播放中才收滑鼠事件，否則這層蓋滿右欄會擋住底下的互動 */
+  .tp-stage.playing .tp-stage-text { opacity: 1; transform: none; pointer-events: auto; }
   .tps-eyebrow {
-    font-size: 13px;
+    font-size: 0.8125rem;
     letter-spacing: 0.35em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -982,17 +1051,37 @@
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
     font-style: italic;
     font-weight: 700;
-    font-size: clamp(40px, 5.5vw, 68px);
+    font-size: clamp(1.7rem, 3.6vw, 2.7rem);
     line-height: 1.15;
     color: var(--label, var(--accent));
     text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
   }
+  /* 標題較長時（由 JS 加上 .long）縮一級字，避免爆版 */
+  .tps-title.long { font-size: clamp(1.35rem, 2.5vw, 1.9rem); }
   .tps-sub {
     margin-top: 14px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     letter-spacing: 0.18em;
     color: var(--cream);
   }
+  /* 播放時的詳細說明段落 */
+  .tps-detail {
+    margin-top: 18px;
+    max-width: 46ch;
+    font-size: 0.90625rem;
+    line-height: 2;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    text-align: left;
+  }
+  /* 說明文字以 \n 分行：以「·」開頭的是條列項，「·」掛在文字左邊、折行對齊首字；
+     其餘視為段落，段與段之間留白 */
+  .tps-detail .tps-line { display: block; }
+  .tps-detail .tps-line.bullet {
+    padding-left: 1em;
+    text-indent: -1em;
+  }
+  .tps-detail .tps-line + .tps-line:not(.bullet) { margin-top: 0.85em; }
 
   .tp-stage-bar {
     position: absolute;
@@ -1006,7 +1095,7 @@
     background: var(--bg);
   }
   .tp-stage-bar .rpm {
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -1024,7 +1113,7 @@
     border: 1px solid var(--line);
     color: var(--ink-dim);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
     padding: 10px 20px;
@@ -1049,7 +1138,15 @@
       padding: 12px 0;
     }
     .tp-list { border-right: none; border-bottom: 1px solid var(--line-strong); overflow: visible; }
-    .tp-stage { padding: 80px 24px 40px; }
+    /* 手機／平板：唱盤退為置中背景，舞台文字改成順流排版，讓區塊隨內容長高不裁切 */
+    .tp-stage { padding: 80px 24px 48px; min-height: 62vh; }
+    .tp-stage svg {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .tp-stage-text { position: relative; inset: auto; width: 100%; padding: 0; }
+    .tps-detail { max-width: none; }
   }
 
   @media (max-width: 760px) {
@@ -1058,4 +1155,120 @@
     section { padding: 80px 24px; }
     .about-grid { grid-template-columns: 1fr; gap: 40px; }
     footer { padding: 24px; flex-direction: column; gap: 8px; text-align: center; }
+  }
+
+
+  /* ---------- 右上角音量控制 ----------
+     固定在視窗右上，z-index 要蓋過內頁（.track-page 是 200），首頁和內頁才都摸得到 */
+  .vol-ctl {
+    position: fixed;
+    top: 16px;
+    right: 26px;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(56, 48, 38, 0.72);
+    color: var(--ink-dim);
+    transition: color 0.3s, border-color 0.3s, background 0.3s;
+  }
+  .vol-ctl:hover,
+  .vol-ctl:focus-within { border-color: rgba(196, 85, 58, 0.45); background: rgba(56, 48, 38, 0.95); }
+  .vol-ctl:hover,
+  .vol-ctl.playing { color: var(--cream); }
+
+  .vol-btn {
+    display: grid;
+    place-items: center;
+    width: 24px; height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .vol-btn:hover { color: var(--accent-soft); }
+  .vol-ic { display: block; }
+  /* 音量 0 → 收掉兩道音波，看起來就是靜音；低音量只收外圈那道 */
+  .vol-ic .wave { transition: opacity 0.25s; }
+  .vol-ctl.silent .wave { opacity: 0; }
+  .vol-ctl.low .w2 { opacity: 0; }
+
+  .vol-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 78px;
+    height: 14px;
+    background: none;
+    cursor: pointer;
+  }
+  .vol-range:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+
+  .vol-range::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(233, 226, 211, 0.2);
+  }
+  .vol-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 11px; height: 11px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cream);
+    transition: background 0.25s, transform 0.15s;
+  }
+  .vol-range:hover::-webkit-slider-thumb,
+  .vol-range:active::-webkit-slider-thumb {
+    background: var(--accent-soft);
+    transform: scale(1.2);
+  }
+
+  .vol-range::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(233, 226, 211, 0.2);
+  }
+  .vol-range::-moz-range-thumb {
+    width: 11px; height: 11px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cream);
+    transition: background 0.25s;
+  }
+  .vol-range:hover::-moz-range-thumb { background: var(--accent-soft); }
+
+  /* 控制項是 fixed 的，會蓋住導覽連結和內頁的 Eject 鈕，兩邊都要讓出右側空間 */
+  nav { padding-right: 190px; }
+  .tp-stage-bar { padding-right: 190px; }
+
+  @media (max-width: 760px) {
+    .vol-ctl { top: 12px; right: 18px; padding: 6px 11px 6px 7px; gap: 6px; }
+    .vol-range { width: 54px; }
+    nav { padding-right: 128px; }
+    .tp-stage-bar { padding-right: 128px; }
+  }
+
+  /* ---------- 內頁頻譜顯示器 ---------- */
+  .tps-viz {
+    position: relative;
+    width: min(420px, 100%);
+    margin: -4px 0 18px;
+  }
+  .tps-canvas {
+    display: block;
+    width: 100%;
+    height: 46px;
+    /* 兩側淡出，讓波形融進背景不會有硬邊 */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  @media (max-width: 900px) {
+    .tps-viz { width: 100%; margin-bottom: 14px; }
+    .tps-canvas { height: 38px; }
   }

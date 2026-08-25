@@ -1,0 +1,50 @@
+# ---------- Windows ----------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ---------- macOS（別人 clone 或你換機器時會用到） ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# ---------- 編輯器 / IDE ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+
+# ---------- 影像 / 音訊軟體的暫存與原始檔 ----------
+# 這些通常幾十 MB，是編輯用的原檔，不該進網站 repo
+*.psd
+*.ai
+*.xcf
+*.aup3
+*.aup3-shm
+*.aup3-wal
+*.wav
+*.aiff
+*.flac
+
+# ---------- 備份與暫存 ----------
+*.bak
+*.tmp
+*.orig
+*.rej
+*.log
+~$*
+
+# ---------- 本機測試產物 ----------
+node_modules/
+.cache/
+dist/

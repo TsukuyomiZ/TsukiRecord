@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
 
@@ -20,11 +20,24 @@
   </div>
 </nav>
 
+<!-- 右上角背景音樂控制：喇叭鈕 = 開／關，滑桿 = 音量（拉到 0 等同關閉） -->
+<div class="vol-ctl" id="vol-ctl">
+  <button class="vol-btn" id="vol-btn" type="button" aria-label="開啟背景音樂">
+    <svg class="vol-ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M8.5 2.2 4.8 5.3H2.2v5.4h2.6l3.7 3.1V2.2Z" fill="currentColor"/>
+      <path class="wave w1" d="M11 5.9a3.2 3.2 0 0 1 0 4.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <path class="wave w2" d="M13.1 3.9a6 6 0 0 1 0 8.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <input class="vol-range" id="vol-range" type="range" min="0" max="100" step="1" value="55" aria-label="背景音樂音量">
+</div>
+
 <header>
   <div class="hero-eyebrow">Fonts &amp; Colors of a Life</div>
   <h1>Jacky Li</h1>
   <div class="hero-sub">
     <b>PERSONAL DISCOGRAPHY</b><br>
+    李仁傑 · 後端 / 全端工程師<br>
     以唱片收藏的方式，記錄我的作品與人生篇章
   </div>
   <div class="scroll-hint">Scroll ↓</div>
@@ -74,8 +87,8 @@
         <div class="vinyl"></div>
         <div class="art" style="background-image: url('img/track-05.jpg')"><div class="motif">05</div></div>
       </div>
-      <div class="meta"><span class="title">興趣收藏</span><span class="no">TRK-05</span></div>
-      <div class="desc">B-side — 工作之外的聲音</div>
+      <div class="meta"><span class="title">資格認證</span><span class="no">TRK-05</span></div>
+      <div class="desc">B-side — 證照與語言能力</div>
     </div>
     <div class="record r6">
       <div class="sleeve">
@@ -96,16 +109,19 @@
   <div class="about-grid">
     <div>
       <p><strong>每一段經歷，都像一張唱片。</strong>有些是暢銷單曲，有些是只有自己懂的 B-side——但每一張都值得好好收進封套裡。</p>
-      <p>這裡是我的個人網站，用黑膠唱片的形式整理我的作品、經歷與收藏。你可以把它想像成一間小小的唱片行：慢慢逛、慢慢聽。</p>
-      <p>（這段文字是預留的示意內容，之後可以換成你自己的介紹。）</p>
+      <p>我是<strong>李仁傑</strong>，來自南投草屯，台南應用科技大學資訊管理系畢業。高中讀資料處理科，在那裡接觸了 Word、Excel、Access 與 VB；大學專題用樹梅派感測座位上是否有人，並在網頁上即時顯示座位狀況——一路把興趣走成了職業。</p>
+      <p>四到五年的工作經歷裡，我寫過 ASP.NET Framework 的網頁後端、用 .NET Core + Vue 開發並以 IIS 上架，也做過 Flutter 與 Android 的 APP；因為公司偏 GIS 領域，還用 ArcGIS、Leaflet 開發過不少圖台系統。習慣用 Git 管版本，也習慣把流程整理成別人接手得了的樣子。</p>
+      <p>父母做攤販生意，家裡總是很忙，家事很早就由我們兄妹分擔。排行第一，讓我同時扮演接受與給予的角色——獨立、願意分享，大概是這件事留下來的底色。</p>
     </div>
     <div class="liner-notes">
       <h3>Credits</h3>
       <dl>
-        <dt>Name</dt><dd>Jacky Li</dd>
-        <dt>Location</dt><dd>Taiwan</dd>
-        <dt>Occupation</dt><dd>（你的職稱）</dd>
-        <dt>Now Playing</dt><dd>Building this page</dd>
+        <dt>Name</dt><dd>李仁傑 · Jacky Li</dd>
+        <dt>Location</dt><dd>南投縣草屯鎮 · Taiwan</dd>
+        <dt>Occupation</dt><dd>資深高級工程師 · 後端 / 全端</dd>
+        <dt>Education</dt><dd>台南應用科技大學 資訊管理系</dd>
+        <dt>Experience</dt><dd>4~5 年工作經歷</dd>
+        <dt>Now Playing</dt><dd>寶成工業 · 2026 —</dd>
       </dl>
     </div>
   </div>
@@ -115,7 +131,12 @@
   <div class="contact-wrap">
     <h2>Let's make a <em>record</em> together.</h2>
     <p>有合作想法或想聊聊，歡迎來信。</p>
-    <a class="contact-btn" href="mailto:jacky.li015@pouchen.com">Get in Touch</a>
+    <a class="contact-btn" href="mailto:despair.612@gmail.com">Get in Touch</a>
+    <div class="contact-meta">
+      <a href="mailto:despair.612@gmail.com">despair.612@gmail.com</a>
+      <span>·</span>
+      <a href="tel:+886976212839">0976-212-839</a>
+    </div>
   </div>
 </section>
 
@@ -123,6 +144,9 @@
   <span>© 2026 Jacky Li</span>
   <span>Pressed with care · 33⅓ RPM</span>
 </footer>
+
+<!-- 首頁背景音樂 -->
+<audio id="bgm" src="music/homepage.mp3" loop preload="auto"></audio>
 
 <!-- 點擊唱片後的播放機動畫 -->
 <div id="player-overlay">
@@ -236,15 +260,19 @@
       <div class="tp-stage-veil"></div>
       <div class="tp-stage-text">
         <div class="tps-eyebrow" id="tps-eyebrow">Now Playing</div>
+        <div class="tps-viz" id="tps-viz">
+          <canvas class="tps-canvas" id="tps-canvas" aria-hidden="true"></canvas>
+        </div>
         <div class="tps-title" id="tps-title"></div>
         <div class="tps-sub" id="tps-sub"></div>
+        <p class="tps-detail" id="tps-detail" hidden></p>
       </div>
     </div>
 
   </div>
 </div>
 
-<script src="js/main.js?v=7"></script>
+<script src="js/main.js?v=17"></script>
 
 </body>
 </html>
