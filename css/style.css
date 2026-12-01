@@ -824,8 +824,9 @@
     object-fit: cover;
     background: var(--bg-soft);
     border: 1px solid var(--label, var(--accent));
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    transform: rotate(-3deg);
+    box-shadow: 3px 8px 20px rgba(0, 0, 0, 0.45);
+    /* 往右傾（順時針）；陰影也跟著往右偏一點，光源才對得上 */
+    transform: rotate(3deg);
   }
   /* 該曲目還沒有封面檔時整個藏起來，不留空框 */
   .tp-logo .tp-cover[hidden] { display: none; }
@@ -917,6 +918,21 @@
     letter-spacing: 0.08em;
     color: var(--ink-dim);
   }
+  /* 專案狀態標籤：已完成（橄欖綠）／開發中（琥珀） */
+  .tp-status {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    vertical-align: 2px;
+    white-space: nowrap;
+  }
+  .tp-status.done { color: #a3b585; }
+  .tp-status.wip  { color: #e3a256; }
 
   /* 每列右側的播放按鈕 */
   .tp-play-cell {
@@ -1082,6 +1098,20 @@
     text-indent: -1em;
   }
   .tps-detail .tps-line + .tps-line:not(.bullet) { margin-top: 0.85em; }
+  /* 「線上版 · 網址」「GitHub · 網址」這類連結行：字色淡一階，連續的連結行貼近排列 */
+  .tps-detail .tps-line.link { color: var(--ink-dim); }
+  .tps-detail .tps-line.link + .tps-line.link { margin-top: 0.1em; }
+  .tps-detail a {
+    color: var(--cream);
+    text-decoration: underline;
+    text-decoration-color: var(--label, var(--accent));
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+  }
+  .tps-detail a:hover,
+  .tps-detail a:focus-visible { color: var(--label, var(--accent)); text-decoration-thickness: 2px; }
 
   .tp-stage-bar {
     position: absolute;

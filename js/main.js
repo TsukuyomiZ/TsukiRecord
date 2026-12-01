@@ -7,7 +7,7 @@
   let timers = [];
 
   // ===== 曲目資料：標題、標籤色、Track List 內容（自行編輯這裡即可） =====
-  // 每一列格式：[編號, 名稱, 小字副標, 播放時的詳細說明（可省略）]
+  // 每一列格式：[編號, 名稱, 小字副標, 播放時的詳細說明（可省略）, 狀態（可省略：'done' 已完成 / 'wip' 開發中）]
   const TRACKS = {
     '01': {
       title: '關於我', label: '#6f6c4b',
@@ -53,7 +53,29 @@
           '協助將盤點作業從紙本電子化，提供基本建單。盤點時以平板搭配 RFID 掃描器藍芽連線，再由平板以 WebSocket 將資料傳回資料庫，實現即時盤點；系統設有隨機抽樣，自動篩選近期尚未盤點的物品。後台具權限控制，網站亦通過弱點掃描並處理低等級風險。'],
         ['#6', '文物盤點系統（Android）', 'Android Studio × RFID × Bluetooth',
           '以 Android Studio 開發、帳密登入。盤點時透過 RFID 掃描器以藍芽連接，將掃描到的文物編碼傳回資料庫比對，實現即時盤點；並設有隨機抽樣自動篩選近期尚未盤點的物品，大幅提升作業效率。'],
-        ['#7', '（持續發行中）', '其他專案陸續補上'],
+        ['#7', '伊弗利特 · 火獄之楔 模擬器', 'HTML × JavaScript × Canvas × Node.js',
+          'FF14 絕神兵 P2 伊弗利特（00:36 – 02:10）的機制模擬器，可單人練習或最多 4 人連線，空位由電腦自動完成機制。\n' +
+          '線上版 · ff14-fire-dash-simu.onrender.com\n' +
+          'GitHub · github.com/TsukuyomiZ/FF14-fire-dash-simu', 'done'],
+        ['#8', '莊芳宜桌寵 · Claude Code Mod', 'TypeScript × PowerShell × SVG',
+          'Claude Code 外掛：角色以對話泡泡說出回覆，處理中時顯示思考／工作／等你確認等姿勢；Windows 桌寵即時顯示每個 session 的狀態，跑完時歡呼並響一聲提醒。\n' +
+          'GitHub · github.com/TsukuyomiZ/fangyi-pet', 'done'],
+        ['#9', 'Shooting Hero', 'Canvas × Vanilla JS × Node.js × WebSocket',
+          '回合制拋物線射擊網頁遊戲，支援 PVE 共鬥（最多 4 人）與 3v3 對戰。伺服器為唯一裁判，遊戲邏輯前後端共用一份；具公開／私人房間大廳、肉鴿關卡與版本履歷。\n' +
+          '線上版 · shoooting-hero.onrender.com\n' +
+          'GitHub · github.com/TsukuyomiZ/shoooting_hero', 'wip'],
+        // 阿珠菜攤：repo 轉私人前先不放，之後要放回來把這段取消註解並重新編號
+        // ['#10', '阿珠菜攤 · 訂單管理', 'Next.js × MongoDB × Gemini × LINE API × Vercel',
+        //   '為家人打造的手機優先菜攤訂單系統，管理客戶、訂單、價目表與統計；可用 AI 解析文字訂單、LINE 自動收單，部署於 Vercel。\n' +
+        //   '線上版 · a-zhu-veggie-stall.vercel.app\n' +
+        //   'GitHub · github.com/TsukuyomiZ/AZhu-Veggie-Stall', 'done'],
+        ['#10', '瑪奇英雄傳 Discord Bot', 'Node.js × Discord.js v14 × MongoDB Atlas × OCR',
+          '瑪奇英雄傳的 Discord 機器人：角色屬性註冊（支援截圖 OCR 自動辨識）、角色間數值比較、關卡需求比對、粉末價格計算與每週更新提醒訂閱。\n' +
+          'GitHub · github.com/TsukuyomiZ/maginobi-bot', 'done'],
+        ['#11', '民俗除靈師：尋靈', 'Flutter × Google Maps × Geolocator × Camera',
+          '結合地理定位的視覺小說手機遊戲：在真實地圖上遭遇鬼魂，透過相機畫面在黃紙上劃符戰鬥，搭配劇情對話系統。\n' +
+          'GitHub · github.com/TsukuyomiZ/ghostcapture', 'wip'],
+        ['#12', '（持續發行中）', '其他專案陸續補上'],
       ],
     },
     '04': {
@@ -99,6 +121,15 @@
     },
   };
 
+  // 專案狀態標籤
+  const STATUS = { done: '已完成', wip: '開發中' };
+  function statusBadge(s) {
+    return STATUS[s] ? '<span class="tp-status ' + s + '">' + STATUS[s] + '</span>' : '';
+  }
+
+  // 詳細說明裡「標籤 · 網址」格式的行（例如「GitHub · github.com/xxx」）會變成可點的連結
+  const LINK_LINE = /^([^·]+?) · ((?:https?:\/\/)?[\w.-]+\.[a-z]{2,}(?:\/\S*)?)$/i;
+
   const stage = page.querySelector('.tp-stage');
   const rpmEl = page.querySelector('.tp-stage-bar .rpm');
   const itemsEl = document.getElementById('tp-items');
@@ -122,7 +153,8 @@
     li.classList.add('playing');
     stage.classList.add('playing');
     rpmEl.innerHTML = '<b>● Now Playing</b> · ' + it[1];
-    document.getElementById('tps-eyebrow').textContent = it[0] + ' · Now Playing';
+    document.getElementById('tps-eyebrow').textContent =
+      it[0] + ' · Now Playing' + (STATUS[it[4]] ? ' · ' + STATUS[it[4]] : '');
     const titleEl = document.getElementById('tps-title');
     titleEl.textContent = it[1];
     // 標題較長時縮一級字，避免舞台文字爆版
@@ -134,9 +166,22 @@
     detail.innerHTML = '';
     text.split('\n').forEach(function (line) {
       const span = document.createElement('span');
-      // 以「·」開頭的當條列項（懸掛縮排），其餘視為段落（段間留白）
-      span.className = line.charAt(0) === '·' ? 'tps-line bullet' : 'tps-line';
-      span.textContent = line;
+      const link = line.match(LINK_LINE);
+      if (link) {
+        // 「標籤 · 網址」：網址做成另開分頁的連結（沒寫 https:// 會自動補上）
+        span.className = 'tps-line link';
+        span.appendChild(document.createTextNode(link[1] + ' · '));
+        const a = document.createElement('a');
+        a.href = /^https?:\/\//i.test(link[2]) ? link[2] : 'https://' + link[2];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = link[2];
+        span.appendChild(a);
+      } else {
+        // 以「·」開頭的當條列項（懸掛縮排），其餘視為段落（段間留白）
+        span.className = line.charAt(0) === '·' ? 'tps-line bullet' : 'tps-line';
+        span.textContent = line;
+      }
       detail.appendChild(span);
     });
     detail.hidden = !text;
@@ -163,7 +208,7 @@
           '<span class="num">' + it[0] + '</span>' +
           '<span class="eq"><i></i><i></i><i></i></span>' +
         '</span>' +
-        '<span class="name">' + it[1] +
+        '<span class="name">' + it[1] + statusBadge(it[4]) +
           (it[2] ? '<small>' + it[2] + '</small>' : '') +
         '</span>' +
         '<span class="tp-play-cell">' +
