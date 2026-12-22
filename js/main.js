@@ -14,10 +14,10 @@
       music: 'music/aboutme.mp3', musicTitle: 'Midnight Shuffle',
       items: [
         // 詳細說明用 \n 斷行，每一行會被排成一個帶「·」的條列項
-        ['#1', '李仁傑 · Jacky Li', 'APP × 全端工程師',
+        ['#1', '李仁傑 · Jacky Li', '後端工程師',
           '· 台南應用科技大學 資訊管理系畢業（四技 · 2016/9 — 2020/6）。\n' +
-          '· 從 ASP.NET 網頁後端，到 Vue、Flutter 的前端與跨平台 APP，也在 GIS 領域用 ArcGIS、Leaflet 開發過圖台系統。\n' +
-          '· 希望職稱：後端工程師 · APP 開發軟體工程師\n' +
+          '· 目前以 Node.js、Express、MongoDB 開發後端服務，並負責 AWS 部署與維運；過去做過 ASP.NET 網頁後端、Vue 與 Flutter，也用 ArcGIS、Leaflet 開發過圖台系統。\n' +
+          '· 希望職稱：後端工程師\n' +
           '· 希望地點：南投縣、台中市，對遠端工作有意願。'],
       ],
     },
@@ -64,35 +64,33 @@
           '回合制拋物線射擊網頁遊戲，支援 PVE 共鬥（最多 4 人）與 3v3 對戰。伺服器為唯一裁判，遊戲邏輯前後端共用一份；具公開／私人房間大廳、肉鴿關卡與版本履歷。\n' +
           '線上版 · shoooting-hero.onrender.com\n' +
           'GitHub · github.com/TsukuyomiZ/shoooting_hero', 'wip'],
-        // 阿珠菜攤：repo 轉私人前先不放，之後要放回來把這段取消註解並重新編號
-        // ['#10', '阿珠菜攤 · 訂單管理', 'Next.js × MongoDB × Gemini × LINE API × Vercel',
-        //   '為家人打造的手機優先菜攤訂單系統，管理客戶、訂單、價目表與統計；可用 AI 解析文字訂單、LINE 自動收單，部署於 Vercel。\n' +
-        //   '線上版 · a-zhu-veggie-stall.vercel.app\n' +
-        //   'GitHub · github.com/TsukuyomiZ/AZhu-Veggie-Stall', 'done'],
-        ['#10', '瑪奇英雄傳 Discord Bot', 'Node.js × Discord.js v14 × MongoDB Atlas × OCR',
+        ['#10', '阿珠菜攤 · 訂單管理', 'Next.js × MongoDB × Gemini × LINE API × Vercel',
+          '為家人打造的手機優先菜攤訂單系統，管理客戶、訂單、價目表與統計；可用 AI 解析文字訂單、LINE 自動收單，部署於 Vercel。\n' +
+          '線上版 · a-zhu-veggie-stall.vercel.app', 'done'],
+        ['#11', '瑪奇英雄傳 Discord Bot', 'Node.js × Discord.js v14 × MongoDB Atlas × OCR',
           '瑪奇英雄傳的 Discord 機器人：角色屬性註冊（支援截圖 OCR 自動辨識）、角色間數值比較、關卡需求比對、粉末價格計算與每週更新提醒訂閱。\n' +
           'GitHub · github.com/TsukuyomiZ/maginobi-bot', 'done'],
-        ['#11', '民俗除靈師：尋靈', 'Flutter × Google Maps × Geolocator × Camera',
+        ['#12', '民俗除靈師：尋靈', 'Flutter × Google Maps × Geolocator × Camera',
           '結合地理定位的視覺小說手機遊戲：在真實地圖上遭遇鬼魂，透過相機畫面在黃紙上劃符戰鬥，搭配劇情對話系統。\n' +
           'GitHub · github.com/TsukuyomiZ/ghostcapture', 'wip'],
-        ['#12', '（持續發行中）', '其他專案陸續補上'],
+        ['#13', '（持續發行中）', '其他專案陸續補上'],
       ],
     },
     '04': {
       title: '技能專長', label: '#c4553a',
       items: [
-        ['#1', 'Python', '資料處理 × ArcPy × 自動化'],
-        ['#2', 'Java', '後端服務開發'],
-        ['#3', 'JavaScript × jQuery × AJAX', '網頁互動與非同步資料傳輸'],
-        ['#4', 'HTML × CSS × Bootstrap', '版面設計與 RWD 響應'],
-        ['#5', 'ASP.NET Framework × .NET Core', '網頁後端 × IIS 部署'],
-        ['#6', 'Vue.js', '前端框架'],
-        ['#7', 'Flutter', '跨平台 APP 開發'],
-        ['#8', 'MS SQL × MySQL', '資料庫設計與查詢'],
-        ['#9', 'ArcGIS × Leaflet', 'GIS 圖台開發'],
-        ['#10', 'WebSocket × LDAP × Bluetooth', '即時通訊與系統整合'],
-        ['#11', 'Git', '版本控制'],
-        ['#12', 'Excel × Word × PowerPoint × Access', '辦公室應用'],
+        ['#1', 'Node.js × Express', '後端服務與 API 開發'],
+        ['#2', 'ASP.NET Framework × .NET Core', '網頁後端 × IIS 部署'],
+        ['#3', 'Java', '後端服務開發'],
+        ['#4', 'Python', '資料處理 × ArcPy × 自動化'],
+        ['#5', 'MongoDB × MS SQL × MySQL', '資料庫設計與查詢'],
+        ['#6', 'AWS', '雲端部署、設定與維護'],
+        ['#7', 'WebSocket × LDAP × Bluetooth × RFID', '即時通訊與系統整合'],
+        ['#8', 'JavaScript × TypeScript × jQuery × AJAX', '網頁互動與非同步資料傳輸'],
+        ['#9', 'HTML × CSS × Bootstrap', '版面設計與 RWD 響應'],
+        ['#10', 'Flutter × Android Studio', 'APP 開發'],
+        ['#11', 'ArcGIS × Leaflet', 'GIS 圖台開發'],
+        ['#12', 'Git × AI 輔助開發', '版本控制與開發流程'],
       ],
     },
     '05': {
@@ -112,11 +110,9 @@
       title: '聯絡方式', label: '#a8815a',
       items: [
         ['#1', 'Email', 'despair.612@gmail.com'],
-        ['#2', '手機', '0976-212-839'],
-        ['#3', '所在地', '南投縣草屯鎮'],
-        ['#4', '遠端工作', '有意願 · 希望地點 南投 / 台中'],
-        ['#5', 'LinkedIn', '（放上連結）'],
-        ['#6', 'GitHub', 'https://github.com/TsukuyomiZ?tab=repositories'],
+        ['#2', '所在地', '南投縣草屯鎮'],
+        ['#3', '遠端工作', '有意願 · 希望地點 南投 / 台中'],
+        ['#4', 'GitHub', 'https://github.com/TsukuyomiZ?tab=repositories'],
       ],
     },
   };
