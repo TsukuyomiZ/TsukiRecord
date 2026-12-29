@@ -119,7 +119,8 @@
   // 拆出導覽代碼；不存在的代碼直接丟掉
   function parseReply(raw) {
     const links = [];
-    const text = raw.replace(/\[\[(\d{2})(#\d+)?\]\]/g, function (_, id, no) {
+    // AI 有時會用頓號隔開代碼，先去掉，免得畫面上留下孤立的標點
+    const text = raw.replace(/\]\][\s、，,]+(?=\[\[)/g, ']]').replace(/\[\[(\d{2})(#\d+)?\]\]/g, function (_, id, no) {
       const t = TRACKS[id];
       if (!t) return '';
       const idx = no ? t.items.findIndex(function (it) { return it[0] === no; }) : 0;

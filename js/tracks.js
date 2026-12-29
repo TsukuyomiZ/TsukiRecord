@@ -103,9 +103,8 @@ globalThis.SITE_TRACKS = {
     title: '聯絡方式', label: '#a8815a',
     items: [
       ['#1', 'Email', 'despair.612@gmail.com'],
-      ['#2', '所在地', '南投縣草屯鎮'],
-      ['#3', '遠端工作', '有意願 · 希望地點 南投 / 台中'],
-      ['#4', 'GitHub', 'https://github.com/TsukuyomiZ?tab=repositories'],
+      ['#2', '遠端工作', '有意願 · 希望地點 南投 / 台中'],
+      ['#3', 'GitHub', 'https://github.com/TsukuyomiZ?tab=repositories'],
     ],
   },
 };
