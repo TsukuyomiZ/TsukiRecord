@@ -31,6 +31,47 @@
   let pending = false;
   let warmed = false;
 
+  /* ---------- 液晶頻率：七段顯示器 ---------- */
+  const freqSvg = document.getElementById('radio-freq');
+  const statusEl = document.getElementById('radio-status');
+  // 七段依序為 a b c d e f g（上、右上、右下、下、左下、左上、中）
+  const SEGMENTS = ['M4 2h10', 'M16 4v10', 'M16 18v10', 'M4 30h10', 'M2 18v10', 'M2 4v10', 'M4 16h10'];
+  const DIGITS = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+  const DIGIT_X = [0, 22, 44, 69];
+  let freq = 991;        // 單位 0.1 MHz，用整數避免小數誤差
+  let scanTimer = null;
+
+  function drawFreq(f) {
+    const chars = String(f).padStart(4, ' ');
+    freqSvg.innerHTML = DIGIT_X.map(function (x, i) {
+      const lit = DIGITS[chars[i]] || '';   // 空白 → 全暗
+      return '<g transform="translate(' + x + ')">' + SEGMENTS.map(function (d, s) {
+        return '<path d="' + d + '"' + (lit.includes('abcdefg'[s]) ? ' class="on"' : '') + '/>';
+      }).join('') + '</g>';
+    }).join('') + '<circle cx="65.5" cy="30" r="1.8"/>';
+  }
+  // FM 頻段 87.5 – 108.0，保證和目前頻率不同
+  function randomFreq() {
+    let f;
+    do { f = 875 + Math.floor(Math.random() * 206); } while (f === freq);
+    return f;
+  }
+  function startScan() {
+    statusEl.textContent = 'TUNING';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let f = freq;
+    scanTimer = setInterval(function () {
+      f = f >= 1080 ? 875 : f + 1;
+      drawFreq(f);
+    }, 45);
+  }
+  function lockFreq(f) {
+    clearInterval(scanTimer);
+    freq = f;
+    drawFreq(f);
+    statusEl.textContent = 'STEREO';
+  }
+
   // 第一次打開時先叫醒後端函式，減少第一個提問的冷啟動等待；失敗也無所謂
   function warmUp() {
     if (warmed) return;
@@ -101,8 +142,8 @@
       b.textContent = '▶ ' + l.label;
       b.addEventListener('click', function () {
         const opened = window.SiteGuide && window.SiteGuide.open(l.id, l.idx);
-        // 小螢幕上聊天室窗會蓋住內容，跳轉後自動收起
-        if (opened && window.matchMedia('(max-width: 760px)').matches) setOpen(false);
+        // 視窗不夠寬時聊天室窗會蓋住內頁說明，跳轉後自動收起（對話會保留）
+        if (opened && window.matchMedia('(max-width: 1280px)').matches) setOpen(false);
       });
       box.appendChild(b);
     });
@@ -139,9 +180,12 @@
     input.value = '';
     addMessage('user', text);
     const waiting = addMessage('bot waiting', '調頻中…');
+    startScan();
+    let nextFreq = freq;
     try {
       const raw = await ask(text);
       waiting.remove();
+      nextFreq = randomFreq();   // 每次收到回答就換一個頻率
       const reply = parseReply(raw);
       addMessage('bot', reply.text || '點下面的按鈕看看：');
       addLinks(reply.links);
@@ -151,6 +195,7 @@
       addMessage('bot error', ERRORS[e.message] || ERRORS.fallback);
       if (!input.value) input.value = text;   // 把問題放回去，方便重送
     } finally {
+      lockFreq(nextFreq);
       pending = false;
       sendBtn.disabled = false;
     }
@@ -176,5 +221,6 @@
     b.addEventListener('click', function () { send(q); });
     chips.appendChild(b);
   });
+  drawFreq(freq);
   addMessage('bot', GREETING);
 })();

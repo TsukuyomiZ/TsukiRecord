@@ -1348,30 +1348,85 @@
     transition: opacity 0.25s, transform 0.25s;
   }
 
+  /* 標題列：收音機面板，畫風跟著唱片封面走（版畫：木刻紋、米色紙、磚紅色塊、紙張顆粒） */
   .radio-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 14px 14px;
+    border-bottom: 2px solid #1d140d;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='120'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .42' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .13  0 0 0 0 .08  0 0 0 0 .05  0 9 0 0 -4.3'/%3E%3C/filter%3E%3Crect width='400' height='120' filter='url(%23w)'/%3E%3C/svg%3E") 0 0 / 400px 120px, #7d4a2b;
+  }
+  /* CD 插槽：深色刻痕，下緣留一道米色邊 */
+  .radio-head::before {
+    content: '';
+    position: absolute;
+    top: 9px; left: 14px; right: 14px;
+    height: 6px;
+    border-bottom: 1px solid var(--cream);
+    background: #1d140d;
+  }
+  /* 顯示窗：像貼在木殼上的米色標籤紙 */
+  .radio-lcd {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 10px 12px 18px;
-    border-bottom: 1px solid var(--line);
-    background: var(--brown);
+    gap: 10px;
+    padding: 8px 12px;
+    border: 2px solid #1d140d;
+    border-radius: 2px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .17  0 0 0 0 .08  0 2.5 0 0 -1.5'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"), var(--cream);
+    color: #2b1d13;
+    line-height: 1.35;
+    white-space: nowrap;
   }
-  .radio-head strong {
+  .radio-lcd-info strong {
+    display: block;
     font-family: 'Playfair Display', 'Noto Serif TC', serif;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: 600;
-    color: var(--cream);
   }
-  .radio-close {
-    width: 36px; height: 36px;
-    border: 0;
-    background: none;
-    color: var(--cream);
-    font-size: 1.375rem;
-    line-height: 1;
+  .radio-lcd-info span, .radio-lcd-freq span { font-size: 0.75rem; font-weight: 500; }
+  .radio-lcd-freq { display: flex; align-items: flex-end; gap: 6px; }
+  .radio-lcd-freq svg { width: 76px; height: 28px; overflow: visible; color: #ad4229; }
+  .radio-lcd-freq path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    opacity: 0.1;   /* 沒亮的筆畫留一點淡印 */
+  }
+  .radio-lcd-freq path.on { opacity: 1; }
+  .radio-lcd-freq circle { fill: currentColor; }
+  /* 開機時顯示窗由暗轉亮 */
+  .radio.open .radio-lcd { animation: lcd-on 0.45s ease-out; }
+  @keyframes lcd-on {
+    0%, 20% { filter: brightness(0.35); }
+    100% { filter: none; }
+  }
+
+  /* 電源鍵：一張小黑膠，磚紅圓標上印電源符號 */
+  .radio-power {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px; height: 48px;
+    border: 2px solid #1d140d;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--accent) 0 13px, var(--cream) 13.5px 14.5px, transparent 15px),
+      repeating-radial-gradient(circle, #1d140d 0 2px, #54402f 2.5px 3px);
+    box-shadow: 0 0 0 1.5px var(--cream);
+    color: #fff6e4;
     cursor: pointer;
+    transition: transform 0.35s;
   }
-  .radio-close:hover { color: var(--accent-soft); }
+  .radio-power svg { width: 17px; height: 17px; }
+  .radio-power:hover { transform: rotate(40deg); }
+  .radio-power:active { transform: rotate(40deg) scale(0.94); }
 
   .radio-log {
     flex: 1;
@@ -1453,4 +1508,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .radio-toggle, .radio-panel, .radio.open .radio-panel { transition: none; }
+    .radio.open .radio-lcd { animation: none; }
+    .radio-power { transition: none; }
   }

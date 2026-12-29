@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="stylesheet" href="css/style.css?v=28">
 </head>
 <body>
 
@@ -280,9 +280,24 @@
 <!-- 右下角電台：AI 導覽聊天室窗（圖示先用 img/radio.svg 佔位，換圖直接蓋掉檔案或改 src） -->
 <div class="radio" id="radio">
   <div class="radio-panel" id="radio-panel" role="dialog" aria-label="寰宇電台 AI 導覽" inert>
+    <!-- 標題列：車用收音機面板（顯示窗 + 電源鍵），頻率數字由 radio.js 畫 -->
     <div class="radio-head">
-      <strong>寰宇電台</strong>
-      <button class="radio-close" id="radio-close" type="button" aria-label="關閉電台">×</button>
+      <div class="radio-lcd">
+        <div class="radio-lcd-info">
+          <strong>寰宇電台</strong>
+          <span id="radio-status" aria-hidden="true">STEREO</span>
+        </div>
+        <div class="radio-lcd-freq" aria-hidden="true">
+          <span>FM</span>
+          <svg id="radio-freq" viewBox="0 0 87 32"></svg>
+          <span>MHz</span>
+        </div>
+      </div>
+      <button class="radio-power" id="radio-close" type="button" aria-label="關閉電台電源" title="關閉電源">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3v8M6.8 6.8a7.4 7.4 0 1 0 10.4 0"/>
+        </svg>
+      </button>
     </div>
     <div class="radio-log" id="radio-log" role="log" aria-live="polite" tabindex="0"></div>
     <div class="radio-chips" id="radio-chips"></div>
@@ -293,13 +308,13 @@
     <p class="radio-note">AI 回覆可能有誤，請勿輸入個人資料。</p>
   </div>
   <button class="radio-toggle" id="radio-toggle" type="button" aria-expanded="false" aria-controls="radio-panel" aria-label="打開電台，詢問 AI 導覽員">
-    <img src="img/radio.svg" alt="">
+    <img src="img/radio.svg?v=2" alt="">
   </button>
 </div>
 
 <script src="js/tracks.js?v=1"></script>
 <script src="js/main.js?v=24"></script>
-<script src="js/radio.js?v=3"></script>
+<script src="js/radio.js?v=5"></script>
 
 </body>
 </html>

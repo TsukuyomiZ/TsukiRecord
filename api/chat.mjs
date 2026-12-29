@@ -13,6 +13,7 @@ const MAX_USER_CHARS = 500;
 const MAX_MODEL_CHARS = 2000;
 const MAX_BODY_CHARS = 40000;
 const TIMEOUT_MS = 20000;
+const RETRY_DELAYS_MS = [400, 1200];   // Gemini 偶爾會短暫回 5xx，等一下再試通常就好
 const RATE_LIMIT = 10;         // 同一 IP 每分鐘次數
 const RATE_WINDOW_MS = 60000;
 
@@ -104,6 +105,30 @@ export function OPTIONS(request) {
   return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
 }
 
+// 只重試 5xx；429（額度）和 4xx（設定錯誤）重試也沒用。所有嘗試共用同一個逾時
+async function callGemini(model, key, contents) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const options = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: {
+        maxOutputTokens: 800,
+        thinkingConfig: { thinkingLevel: 'MINIMAL' },
+      },
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  };
+  for (let i = 0; ; i++) {
+    const res = await fetch(url, options);
+    if (res.status < 500 || i >= RETRY_DELAYS_MS.length) return res;
+    console.warn('Gemini retry', res.status, (await res.text()).slice(0, 200));
+    await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[i]));
+  }
+}
+
 export async function POST(request) {
   const cors = corsHeaders(request);
   const reply = (status, body) => Response.json(body, {
@@ -129,27 +154,12 @@ export async function POST(request) {
 
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: {
-            maxOutputTokens: 800,
-            thinkingConfig: { thinkingLevel: 'MINIMAL' },
-          },
-        }),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      },
-    );
+    const res = await callGemini(model, key, contents);
     if (!res.ok) {
       console.error('Gemini error', res.status, (await res.text()).slice(0, 500));
       return res.status === 429
         ? reply(429, { error: 'rate_limited' })
-        : reply(502, { error: 'upstream' });
+        : reply(502, { error: 'upstream', status: res.status });
     }
     const data = await res.json();
     const text = (data.candidates?.[0]?.content?.parts || [])
