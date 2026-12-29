@@ -1302,3 +1302,155 @@
     .tps-viz { width: 100%; margin-bottom: 14px; }
     .tps-canvas { height: 38px; }
   }
+
+  /* ---------- 右下角電台（AI 導覽聊天室窗） ----------
+     z-index 要高過內頁（200），低於右上角音量控制（300） */
+  .radio { position: fixed; right: 26px; bottom: 26px; z-index: 250; }
+
+  .radio-toggle {
+    display: grid;
+    place-items: center;
+    width: 60px; height: 60px;
+    border: 1px solid rgba(233, 226, 211, 0.3);
+    border-radius: 50%;
+    background: var(--brown);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .radio-toggle:hover { transform: translateY(-3px); border-color: var(--accent-soft); }
+  .radio-toggle img { display: block; width: 34px; height: 34px; }
+  .radio button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+
+  .radio-panel {
+    position: absolute;
+    right: 0; bottom: 74px;
+    display: flex;
+    flex-direction: column;
+    width: min(370px, calc(100vw - 36px));
+    height: min(540px, calc(100vh - 170px));
+    height: min(540px, calc(100dvh - 170px));
+    border: 1px solid rgba(233, 226, 211, 0.22);
+    border-radius: 10px;
+    background: #2b241c;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.25s, transform 0.25s, visibility 0s linear 0.25s;
+  }
+  /* visibility 不能有延遲，否則打開當下輸入框還不能取得焦點 */
+  .radio.open .radio-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+
+  .radio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--brown);
+  }
+  .radio-head strong {
+    font-family: 'Playfair Display', 'Noto Serif TC', serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .radio-close {
+    width: 36px; height: 36px;
+    border: 0;
+    background: none;
+    color: var(--cream);
+    font-size: 1.375rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .radio-close:hover { color: var(--accent-soft); }
+
+  .radio-log {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .radio-msg {
+    max-width: 86%;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 0.96875rem;
+    font-weight: 400;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .radio-msg.bot { align-self: flex-start; background: var(--bg-soft); color: var(--ink); }
+  .radio-msg.user { align-self: flex-end; background: var(--cream); color: #2b241c; }
+  .radio-msg.waiting { color: var(--ink-dim); }
+  .radio-msg.error { border: 1px solid var(--accent); }
+  .radio-msg a { color: var(--accent-soft); text-underline-offset: 3px; }
+
+  .radio-links, .radio-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .radio-chips { padding: 0 16px 14px; }
+  .radio-chips[hidden] { display: none; }
+  .radio-links button, .radio-chips button {
+    padding: 6px 12px;
+    border: 1px solid rgba(217, 142, 59, 0.55);
+    border-radius: 999px;
+    background: none;
+    color: var(--cream);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .radio-links button:hover, .radio-chips button:hover { background: rgba(217, 142, 59, 0.22); }
+
+  .radio-form { display: flex; border-top: 1px solid var(--line); }
+  .radio-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;   /* 小於 16px 時 iOS 會自動放大整頁 */
+  }
+  .radio-form input::placeholder { color: var(--ink-dim); }
+  .radio-form:focus-within { border-top-color: var(--accent-soft); }
+  .radio-form button {
+    padding: 0 18px;
+    border: 0;
+    background: none;
+    color: var(--accent-soft);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .radio-form button:disabled { opacity: 0.4; cursor: default; }
+  .radio-note { padding: 0 16px 10px; font-size: 0.78125rem; color: var(--ink-dim); }
+
+  /* 按鈕固定在右下，頁尾右側文字要讓出空間 */
+  footer { padding-right: 110px; }
+
+  @media (max-width: 960px) {
+    .tp-stage { padding-bottom: 100px; }
+  }
+  @media (max-width: 760px) {
+    .radio { right: 18px; bottom: 18px; }
+    footer { padding: 24px 24px 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .radio-toggle, .radio-panel, .radio.open .radio-panel { transition: none; }
+  }

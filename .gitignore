@@ -48,3 +48,8 @@ $RECYCLE.BIN/
 node_modules/
 .cache/
 dist/
+
+# ---------- 金鑰（Gemini API key 等） ----------
+.env
+.env.*
+.vercel/
